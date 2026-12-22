@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- NearestNeighbors 1.x is now supported (compat `"0.4, 1"`). 1.x dropped the `sortres`
+  argument of `knn` and always sorts the neighbours, so every k-NN search now goes
+  through one helper, `sorted_knn`, that works with both versions. Results are unchanged.
+
 ### Documented
 - The invariant entropy is not always positive, as the documentation claimed. It is
   positive for common distribution families and goes negative only in extreme cases: a

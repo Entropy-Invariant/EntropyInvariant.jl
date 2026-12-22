@@ -108,7 +108,7 @@ function _entropy_nats_from_normalized(col::Matrix{Float64}, k::Int)::Float64
     any(isnan, col) && return NaN
     n = size(col, 2)
     tree = KDTree(col, Chebyshev())
-    _, dists = knn(tree, col, k + 1, true)
+    _, dists = sorted_knn(tree, col, k + 1)
     kth_dists = [d[k + 1] for d in dists]
     log_dists = log.(filter(!=(0), kth_dists))
     return compute_knn_entropy_nats(log_dists, 1, k, n)
@@ -130,7 +130,7 @@ function _mi_ksg_pair(x::Matrix{Float64}, y::Matrix{Float64}, x_tree, y_tree, k:
     joint_tree = KDTree(xy, Chebyshev())
 
     # Shared radius: k-th neighbor distance in the joint (normalized) space.
-    _, dists = knn(joint_tree, xy, k + 1, true)
+    _, dists = sorted_knn(joint_tree, xy, k + 1)
     eps = [d[k + 1] for d in dists]
     _check_no_degenerate_radius(eps)
 
@@ -167,7 +167,7 @@ function _cmi_fp_pair(x::Matrix{Float64}, y::Matrix{Float64}, z::Matrix{Float64}
     full_tree = KDTree(xyz, Chebyshev())
 
     # Shared radius: k-th neighbor distance in the full joint (normalized) space.
-    _, dists = knn(full_tree, xyz, k + 1, true)
+    _, dists = sorted_knn(full_tree, xyz, k + 1)
     eps = [d[k + 1] for d in dists]
     _check_no_degenerate_radius(eps)
 

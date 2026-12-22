@@ -164,9 +164,29 @@ knn = compute_knn_distances(mat, 3)
 """
 function compute_knn_distances(mat::Matrix{<:Real}, k::Int)::KNNResult
     kdtree = KDTree(mat)
-    indices, distances = knn(kdtree, mat, k + 1, true)
+    indices, distances = sorted_knn(kdtree, mat, k + 1)
     kth_distances = [dists[k + 1] for dists in distances]
     return KNNResult(indices, distances, kth_distances)
+end
+
+"""
+    sorted_knn(tree, points, k) -> (indices, distances)
+
+`k` nearest neighbors of each column of `points`, sorted by distance with the
+closest first, as plain `Vector{Vector{Int}}` and `Vector{Vector{Float64}}`.
+
+Works with both NearestNeighbors 0.4 and 1.x. 0.4 returns each point's
+neighbors unsorted unless asked through a positional `sortres` argument, which
+1.x removed because it always sorts. So `knn` is called without it and the
+result sorted here: needed on 0.4, a no-op on 1.x. Copying also turns the
+views 1.x returns into plain vectors.
+"""
+function sorted_knn(tree, points, k::Int)
+    indices, distances = knn(tree, points, k)
+    perms = [sortperm(dists) for dists in distances]
+    sorted_indices = [Vector{Int}(idxs[p]) for (idxs, p) in zip(indices, perms)]
+    sorted_distances = [Vector{Float64}(dists[p]) for (dists, p) in zip(distances, perms)]
+    return sorted_indices, sorted_distances
 end
 
 """
