@@ -131,7 +131,7 @@ function MI(a::Matrix{<:Real}; method::String = "inv_ksg", k::Int = 3, base::Rea
         end
         kdtree_i = KDTree(all_a_ri[i])
 
-        idxs_i, dists_i = knn(kdtree_i, all_a_ri[i], k_1, true)
+        idxs_i, dists_i = sorted_knn(kdtree_i, all_a_ri[i], k_1)
 
         dists_k_i = [i[k_1] for i in dists_i]
 
@@ -159,7 +159,7 @@ function MI(a::Matrix{<:Real}; method::String = "inv_ksg", k::Int = 3, base::Rea
                     continue
                 end
                 kdtree_ij = KDTree(all_ij[i][j])
-                idxs_ij, dists_ij = knn(kdtree_ij, all_ij[i][j], k_1, true)
+                idxs_ij, dists_ij = sorted_knn(kdtree_ij, all_ij[i][j], k_1)
 
                 dists_k_ij = [i[k_1] for i in dists_ij]
                 log_dists_k_ij = []
@@ -310,7 +310,7 @@ function CMI(a::Matrix{<:Real}, b::Vector{<:Real}; method::String = "inv_ksg", b
 
     # Compute marginal entropy KNN INV for the conditional variable
     kdtree_z = KDTree(b_rz)
-    idxs_z, dists_z = knn(kdtree_z, b_rz, k_1, true)
+    idxs_z, dists_z = sorted_knn(kdtree_z, b_rz, k_1)
     dists_k_z = [i[k_1] for i in dists_z]
     log_dists_k_z = []
     for i in dists_k_z
@@ -328,7 +328,7 @@ function CMI(a::Matrix{<:Real}, b::Vector{<:Real}; method::String = "inv_ksg", b
         end
         kdtree_i = KDTree(all_a_ri[i])
 
-        idxs_i, dists_i = knn(kdtree_i, all_a_ri[i], k_1, true)
+        idxs_i, dists_i = sorted_knn(kdtree_i, all_a_ri[i], k_1)
 
         dists_k_i = [i[k_1] for i in dists_i]
 
@@ -354,7 +354,7 @@ function CMI(a::Matrix{<:Real}, b::Vector{<:Real}; method::String = "inv_ksg", b
         end
         kdtree_iz = KDTree(all_j_iz[i])
 
-        idxs_iz, dists_iz = knn(kdtree_iz, all_j_iz[i], k_1, true)
+        idxs_iz, dists_iz = sorted_knn(kdtree_iz, all_j_iz[i], k_1)
 
         dists_k_iz = [i[k_1] for i in dists_iz]
         log_dists_k_iz = []
@@ -382,7 +382,7 @@ function CMI(a::Matrix{<:Real}, b::Vector{<:Real}; method::String = "inv_ksg", b
                     continue
                 end
                 kdtree_ijz = KDTree(all_j_ijz[i][j])
-                idxs_ijz, dists_ijz = knn(kdtree_ijz, all_j_ijz[i][j], k_1, true)
+                idxs_ijz, dists_ijz = sorted_knn(kdtree_ijz, all_j_ijz[i][j], k_1)
 
                 dists_k_ijz = [i[k_1] for i in dists_ijz]
                 log_dists_k_ijz = []
